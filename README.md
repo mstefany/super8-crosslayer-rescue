@@ -4,7 +4,7 @@
 
 Built in C++17 (OpenMP + FFTW3) with a zero-dependency Python 3 wrapper. Originally created to rescue a **36-year-old undeveloped Agfa Moviechrome 40 Super 8** cartridge filmed at my parents' wedding in **July 1988** (expiry February 1991, developed and scanned in 2024 by **Film Rescue Europe**, Order #3125).
 
-> **Zero AI / Zero Hallucination:** Every face, ribbon, fold of fabric, and car silhouette shown below comes strictly from real photons captured on film in July 1988. No neural networks, diffusion models, or synthetic upscalers are used anywhere in this pipeline.
+> **Zero Generative Image AI / Zero Hallucination:** Every face, ribbon, fold of fabric, and car silhouette shown below comes strictly from deterministic classical signal processing on real photons captured on film in July 1988—no neural networks, diffusion models, or synthetic upscalers touch the pixels. *(While the image restoration pipeline itself is 100% classical mathematics, the physical diagnosis, mathematical formulation, and C++17/Python codebase were researched and engineered using **Google Antigravity** with **Orchestrator**, **Gemini 4 Carbon**, and **Gemini 4 Neon**.)*
 
 ---
 
@@ -41,19 +41,24 @@ Measuring spatial correlation between consecutive unique physical Super 8 frames
 ### 2. Why Standard B&W Conversion Destroys SNR by ~20× (−13 dB)
 Comparing the two returned ProRes files revealed that the Black & White deliverable was not a separate silver scan (`r = 0.956` grain-for-grain with the Color file; `r = 0.94` with Green alone, with ~10% shadow clipping). Standard Rec. 709 luminance desaturation computes:
 
-$$Y_{\text{Rec.709}} = 0.2126\,R + \mathbf{0.7152\,G} + 0.0722\,B$$
+$$
+Y_{\mathrm{Rec.709}} = 0.2126\,R + \mathbf{0.7152\,G} + 0.0722\,B
+$$
 
 Because **79% of the luminance weight** comes from the dead Green and Blue layers, standard B&W conversion discards 79% of the surviving Red-layer signal and floods it with pure reticulation noise.
 
 ### 3. Using Dead Emulsion Layers as a Physical Noise Reference (−93.21% Noise Variance)
 Because reticulation blisters, emulsion micro-cracks, and pinholes physically span all three emulsion layers together, frame-difference noise in `R` correlates tightly at the single-pixel level with the signal-free noise in `G` and `B`:
 
-- $\operatorname{corr}(\text{Noise}_R, \text{Noise}_G) = \mathbf{0.932}$
-- $\operatorname{corr}(\text{Noise}_R, \text{Noise}_B) = \mathbf{0.916}$
+$$
+\mathrm{corr}(\mathrm{Noise}_{R},\ \mathrm{Noise}_{G}) = \mathbf{0.932}, \qquad \mathrm{corr}(\mathrm{Noise}_{R},\ \mathrm{Noise}_{B}) = \mathbf{0.916}
+$$
 
 The dead `G` and `B` channels therefore act as a **near-exact physical measurement of the reticulation sitting on top of `R`**. Subtracting them in 2D Fourier space—which naturally accounts for ProRes 4:2:2 (`yuv422p10le`) horizontal 2:1 chroma subsampling and inter-layer optical MTF—gives:
 
-$$\hat{S}_0(k_x, k_y) = \hat{R}(k_x, k_y) - W_G(k_x, k_y)\,\hat{G}(k_x, k_y) - W_B(k_x, k_y)\,\hat{B}(k_x, k_y)$$
+$$
+\hat{S}_0(k_x, k_y) = \hat{R}(k_x, k_y) - W_G(k_x, k_y)\,\hat{G}(k_x, k_y) - W_B(k_x, k_y)\,\hat{B}(k_x, k_y)
+$$
 
 Calibrated automatically on 25 consecutive unique frame differences over a $32 \times 32$ wavevector grid, this single algebraic step removes **93.21% of single-frame noise variance** *before* any spatial or temporal filtering (compared to `87.47%` for scalar $R - w_G G - w_B B$).
 
@@ -141,6 +146,13 @@ make
 ./build/restore_engine --help
 ```
 *(If your working directory resides on a `noexec` NAS mount, `restore.py` automatically compiles into `~/.cache/super8-crosslayer-rescue/build/`, or pass `--build-dir /path/to/exec/dir`.)*
+
+---
+
+## Credits & Acknowledgments
+
+- **Film Rescue Europe**: For carefully developing this 36-year-old Agfa Moviechrome 40 Super 8 cartridge (Order #3125) and delivering an unclipped 10-bit ProRes 422 HQ color scan—preserving the full RGB headroom that made recovery possible.
+- **Google Antigravity (Orchestrator + Gemini 4 Carbon + Gemini 4 Neon)**: The statistical/sensitometric diagnosis of the raw scan, the discovery of the 93.21% cross-layer reticulation cancellation and 18→25 fps duplicate-frame cadence, and the complete C++17/Python restoration codebase and documentation were researched, designed, and implemented with **Google Antigravity** using **Orchestrator**, **Gemini 4 Carbon**, and **Gemini 4 Neon**. Importantly, the resulting restoration algorithm itself runs 100% locally using deterministic classical signal processing (FFTW3 + motion-compensated temporal fusion) with zero generative AI touching the film frames.
 
 ---
 
