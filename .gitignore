@@ -1,0 +1,26 @@
+# Build artifacts
+build/
+*.o
+*.so
+*.dylib
+*.exe
+restore_engine
+
+# Media & large binary outputs (never commit raw film scans or renders)
+*.mov
+*.mp4
+*.mkv
+*.avi
+*.mxf
+*.dpx
+*.tif
+*.tiff
+*.pgm
+*.ppm
+*.bin
+
+# Python & OS files
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
